@@ -1,0 +1,1511 @@
+{
+  "info": {
+    "name": "FlipPlay — Challenge Personal Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "593df693-fba4-4f74-a1d1-1aefc6ff8029",
+    "description": "Jalankan php artisan migrate --seed, php artisan serve. Jalankan folder 01 sampai 04 berurutan. Tidak perlu environment. Dua media dan dua akun uji dibuat otomatis. Folder 04 menghapus media demo saja."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "creator_email",
+      "value": "creator@example.com",
+      "type": "string"
+    },
+    {
+      "key": "creator_password",
+      "value": "password",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "DemoFlip123!",
+      "type": "string"
+    },
+    {
+      "key": "owner_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "other_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "owner_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "other_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "owner_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "other_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creator_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_a",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_b",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Persiapan akun & media",
+      "item": [
+        {
+          "name": "Register owner — 201",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/register",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Challenge owner\",\n  \"email\": \"{{owner_email}}\",\n  \"password\": \"{{password}}\",\n  \"password_confirmation\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"owner_email\",\"challenge-owner-\"+Date.now()+\"-\"+Math.floor(Math.random()*10000)+\"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>{pm.response.to.have.status(201);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "if(pm.response.code===201){pm.collectionVariables.set(\"owner_id\",String(data.user.id));pm.collectionVariables.set(\"owner_token\",String(data.token.access_token));}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Register other — 201",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/register",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Challenge other\",\n  \"email\": \"{{other_email}}\",\n  \"password\": \"{{password}}\",\n  \"password_confirmation\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"other_email\",\"challenge-other-\"+Date.now()+\"-\"+Math.floor(Math.random()*10000)+\"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>{pm.response.to.have.status(201);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "if(pm.response.code===201){pm.collectionVariables.set(\"other_id\",String(data.user.id));pm.collectionVariables.set(\"other_token\",String(data.token.access_token));}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login creator — 200",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{creator_email}}\",\n  \"password\": \"{{creator_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "if(pm.response.code===200){pm.collectionVariables.set(\"creator_token\",String(data.token.access_token));}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Create media_a — 201",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/creator/media",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Challenge media_a {{$guid}}\",\n  \"type\": \"Movie\",\n  \"genre\": \"Adventure\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"creator_token\")) { throw new Error(\"creator_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "pm.collectionVariables.unset(\"media_a\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>{pm.response.to.have.status(201);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "if(pm.response.code===201){pm.collectionVariables.set(\"media_a\",String(data.data.id));}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Create media_b — 201",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/creator/media",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Challenge media_b {{$guid}}\",\n  \"type\": \"Movie\",\n  \"genre\": \"Adventure\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"creator_token\")) { throw new Error(\"creator_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "pm.collectionVariables.unset(\"media_b\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>{pm.response.to.have.status(201);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "if(pm.response.code===201){pm.collectionVariables.set(\"media_b\",String(data.data.id));}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 — Default PLANNED dan tampil koleksi",
+      "item": [
+        {
+          "name": "Simpan media A tanpa status — 200",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_a}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Status backend PLANNED\",()=>{pm.expect(data.data.status).to.eql(\"PLANNED\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Simpan media B (coba kirim COMPLETED) — tetap PLANNED",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_b}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_b\")) { throw new Error(\"media_b kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Input status awal diabaikan\",()=>{pm.expect(data.data.status).to.eql(\"PLANNED\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "GET semua koleksi — 200",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Kedua media PLANNED\",()=>{pm.expect(data.data.length).to.eql(2);pm.expect(data.data.every(x=>x.status===\"PLANNED\")).to.eql(true);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Duplikat attach — 409",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_a}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>{pm.response.to.have.status(409);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 — Update, filter dan keamanan",
+      "item": [
+        {
+          "name": "A menjadi IN_PROGRESS — 200",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_a}}/status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Status diperbarui\",()=>{pm.expect(data.data.status).to.eql(\"IN_PROGRESS\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filter IN_PROGRESS — 200",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media?status=IN_PROGRESS",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Hasil filter database sesuai\",()=>{pm.expect(data.data.length).to.eql(1);pm.expect(String(data.data[0].id)).to.eql(pm.collectionVariables.get(\"media_a\"));pm.expect(data.data[0].status).to.eql(\"IN_PROGRESS\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filter PLANNED — 200",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media?status=PLANNED",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Hasil filter database sesuai\",()=>{pm.expect(data.data.length).to.eql(1);pm.expect(String(data.data[0].id)).to.eql(pm.collectionVariables.get(\"media_b\"));pm.expect(data.data[0].status).to.eql(\"PLANNED\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filter COMPLETED — 200",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media?status=COMPLETED",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Hasil filter database sesuai\",()=>{pm.expect(data.data.length).to.eql(0);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "A menjadi COMPLETED — 200",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_a}}/status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Status diperbarui\",()=>{pm.expect(data.data.status).to.eql(\"COMPLETED\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filter COMPLETED — 200",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media?status=COMPLETED",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Hasil filter database sesuai\",()=>{pm.expect(data.data.length).to.eql(1);pm.expect(String(data.data[0].id)).to.eql(pm.collectionVariables.get(\"media_a\"));pm.expect(data.data[0].status).to.eql(\"COMPLETED\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filter IN_PROGRESS — 200",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media?status=IN_PROGRESS",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Hasil filter database sesuai\",()=>{pm.expect(data.data.length).to.eql(0);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Semua tanpa filter — 200",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Dua status berbeda\",()=>{pm.expect(data.data.length).to.eql(2);pm.expect(data.data.map(x=>x.status)).to.have.members([\"PLANNED\",\"COMPLETED\"]);});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Status invalid — 422",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_a}}/status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INVALID\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\",()=>{pm.response.to.have.status(422);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Error status\",()=>{pm.expect(data.errors).to.have.property(\"status\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filter invalid — 422",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media?status=INVALID",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\",()=>{pm.response.to.have.status(422);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Error status\",()=>{pm.expect(data.errors).to.have.property(\"status\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Akses akun lain — 403",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_a}}/status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{other_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PLANNED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"other_token\")) { throw new Error(\"other_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\",()=>{pm.response.to.have.status(403);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tanpa token — 401",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_a}}/status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PLANNED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>{pm.response.to.have.status(401);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Media tidak ada di koleksi sendiri — 404",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/users/{{other_id}}/media/{{media_a}}/status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{other_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PLANNED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"other_id\")) { throw new Error(\"other_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"other_token\")) { throw new Error(\"other_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>{pm.response.to.have.status(404);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filter COMPLETED — 200",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/users/{{owner_id}}/media?status=COMPLETED",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}",
+                  "pm.test(\"Hasil filter database sesuai\",()=>{pm.expect(data.data.length).to.eql(1);pm.expect(String(data.data[0].id)).to.eql(pm.collectionVariables.get(\"media_a\"));pm.expect(data.data[0].status).to.eql(\"COMPLETED\");});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 — Bersihkan media demo",
+      "item": [
+        {
+          "name": "Hapus relasi media A — 200",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_a}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Hapus relasi media B — 200",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/users/{{owner_id}}/media/{{media_b}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{owner_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"owner_id\")) { throw new Error(\"owner_id kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"media_b\")) { throw new Error(\"media_b kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"owner_token\")) { throw new Error(\"owner_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Hapus media_a dari katalog — 200",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/creator/media/{{media_a}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"media_a\")) { throw new Error(\"media_a kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"creator_token\")) { throw new Error(\"creator_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Hapus media_b dari katalog — 200",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/creator/media/{{media_b}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"media_b\")) { throw new Error(\"media_b kosong; jalankan request sebelumnya terlebih dahulu.\"); }",
+                  "if (!pm.collectionVariables.get(\"creator_token\")) { throw new Error(\"creator_token kosong; jalankan request sebelumnya terlebih dahulu.\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>{pm.response.to.have.status(200);});",
+                  "let data; try { data=pm.response.json(); } catch(e) {data={};}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}
