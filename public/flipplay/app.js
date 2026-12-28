@@ -6,6 +6,14 @@ import {fetchMedia,fetchUserMedia,attachUserMedia,detachUserMedia,updateCollecti
 const statuses = {PLANNED:'Direncanakan',IN_PROGRESS:'Sedang berlangsung',COMPLETED:'Selesai'};
 const types = ['Movie','Series','Anime','Documentary','Music','Short'];
 const app = document.getElementById('app');
+// A missing upload falls back to local demo artwork, or the readable title card.
+app.addEventListener('error', event => {
+    const img=event.target;
+    if (!(img instanceof HTMLImageElement) || !img.matches('.cover img')) return;
+    const fallback=img.dataset.fallback;
+    if (fallback && img.src!==fallback) { img.src=fallback; return; }
+    img.remove();
+}, true);
 const state = {user:getStoredUser(),token:getStoredToken(),view:'home',media:[],collection:[],filtered:[],filter:'',busy:false,notice:null,errors:{},editing:null,preview:null,form:{title:'',type:'Movie',genre:'',thumbnailFile:null},auth:{name:'',email:'',password:'',password_confirmation:''}};
 const e = x => String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = x => {try {const u=new URL(x,location.origin);return ['http:','https:','blob:'].includes(u.protocol)?e(u.href):'';}catch{return ''}};
@@ -33,10 +41,21 @@ const disabled=()=>state.busy?'disabled':'';
 const err=key=>(state.errors[key]||[]).map(x=>'<small class="field-error">'+e(x)+'</small>').join('');
 function nav(label,view){return '<button data-nav="'+view+'" class="nav-item '+(state.view===view?'active':'')+'">'+label+'</button>'}
 function logo(){return '<a class="brand" href="#/" data-nav="home"><span class="brand-mark">▶</span><span>flip<span class="accent">play</span></span></a>'}
+// Local artwork only decorates the six seeded demo titles. Uploaded API images take priority.
+const demoArtwork = Object.freeze({
+    'Horizon Senja':'horizon-senja.webp',
+    'Orbit Terakhir':'orbit-terakhir.webp',
+    'Catatan Hujan':'catatan-hujan.webp',
+    'Peta Bintang':'peta-bintang.webp',
+    'Jejak Samudra':'jejak-samudra.webp',
+    'Ruang Tengah Malam':'ruang-tengah-malam.webp'
+});
+const artworkUrl = item => Object.hasOwn(demoArtwork,item.title) ? new URL('./art/'+demoArtwork[item.title],import.meta.url).href : '';
 function cover(item){
-    const src=item.thumbnail_url?safeUrl(item.thumbnail_url):'';
+    const fallback=artworkUrl(item);
+    const src=item.thumbnail_url?safeUrl(item.thumbnail_url):e(fallback);
     const colors=['poster-a','poster-b','poster-c','poster-d'];
-    return '<div class="cover '+colors[Math.abs(Number(item.id)||0)%4]+'">'+(src?'<img src="'+src+'" alt="'+e(item.title)+'" loading="lazy">':'<div class="poster-title"><span>'+e(item.type)+'</span><strong>'+e(item.title)+'</strong></div>')+'<span class="type-tag">'+e(item.type)+'</span></div>';
+    return '<div class="cover '+colors[Math.abs(Number(item.id)||0)%4]+'"><div class="poster-title"><span>'+e(item.genre)+'</span><strong>'+e(item.title)+'</strong></div>'+(src?'<img src="'+src+'" data-fallback="'+e(fallback)+'" alt="'+e(item.title)+'" loading="lazy">':'')+'<span class="type-tag">'+e(item.type)+'</span></div>';
 }
 function card(item,collection=false){
     const saved=member(item.id);
@@ -46,7 +65,7 @@ function card(item,collection=false){
 }
 function empty(text,action=''){return '<div class="empty"><div class="empty-icon">▤</div><h3>'+e(text)+'</h3>'+action+'</div>';}
 function home(){
- return '<section class="intro"><div class="intro-content"><div class="section-kicker">FlipPlay / Katalog</div><h1>Temukan cerita<br>berikutnya<span class="accent">.</span></h1><p>Simpan film, serial dan media favoritmu ke koleksi pribadi, lalu lanjutkan saat kamu siap.</p><button class="button primary" data-nav="'+(state.user?'collection':'register')+'">'+(state.user?'Buka koleksi saya':'Buat koleksi saya')+' →</button></div><div class="intro-art" aria-hidden="true"><div class="film-frame"><div class="film-inner">▶</div></div><div class="film-frame back"></div></div></section><div class="section-head"><div><h2>Katalog media</h2><p>Konten yang tersedia di FlipPlay.</p></div><button class="button secondary" data-action="refresh-media" '+disabled()+'>↻ Muat ulang</button></div>'+(state.media.length?'<div class="media-grid">'+state.media.map(x=>card(x)).join('')+'</div>':empty('Belum ada media di katalog',state.user?.role==='creator'?'<button class="button primary" data-nav="studio">Tambah konten</button>':''));
+ return '<section class="intro"><div class="intro-content"><div class="section-kicker">Ruang ceritamu</div><h1>Setiap cerita,<br>punya waktunya<span class="accent">.</span></h1><p>Temukan media yang menarik, simpan hal yang ingin kamu nikmati, dan kembali kapan pun kamu siap.</p><button class="button primary" data-nav="'+(state.user?'collection':'register')+'">'+(state.user?'Buka koleksi saya':'Mulai koleksi saya')+' <span aria-hidden="true">→</span></button></div></section><div class="section-head"><div><h2>Jelajahi katalog</h2><p>Film, serial, anime, dan cerita pilihanmu.</p></div><button class="button secondary" data-action="refresh-media" '+disabled()+'>↻ Muat ulang</button></div>'+(state.media.length?'<div class="media-grid">'+state.media.map(x=>card(x)).join('')+'</div>':empty('Belum ada media di katalog',state.user?.role==='creator'?'<button class="button primary" data-nav="studio">Tambah konten</button>':''));
 }
 function collection(){
  const filters=[['','Semua'],...Object.entries(statuses)];
@@ -62,7 +81,7 @@ function studio(){
 }
 function render(){
  const v=state.view;
- app.innerHTML='<div class="shell"><aside class="sidebar">'+logo()+'<div class="nav-caption">MENU</div><nav>'+nav('◈ Katalog','home')+(state.user?nav('▤ Koleksi saya','collection'):'')+(state.user?.role==='creator'?nav('✦ Creator Studio','studio'):'')+'</nav><div class="sidebar-bottom">'+(state.user?'<div class="profile"><div class="avatar">'+e(state.user.name?.charAt(0).toUpperCase())+'</div><div><strong>'+e(state.user.name)+'</strong><small>'+e(state.user.role)+'</small></div></div><button class="button secondary" data-action="logout" '+disabled()+'>Keluar</button>':'<button class="button secondary" data-nav="login">Masuk</button><button class="button primary" data-nav="register">Daftar</button>')+'</div></aside><div class="workspace"><header class="topbar"><span>'+({home:'Katalog',collection:'Koleksi saya',studio:'Creator Studio',login:'Masuk',register:'Daftar'}[v])+'</span><div class="top-right">'+(state.busy?'<span class="loading" role="status">◌ Memproses…</span>':'')+'<button data-action="protected" class="text-button" '+disabled()+'>Uji sesi</button></div></header><main>'+ (state.notice?'<div class="notice '+state.notice.type+'" role="status"><span>'+e(state.notice.text)+'</span><button class="text-button" data-action="dismiss" aria-label="Tutup pesan">×</button></div>':'')+(v==='collection'?collection():v==='studio'?studio():v==='login'||v==='register'?authView():home())+'</main><footer>FlipPlay <span>·</span> Personal Library</footer></div></div>';
+ app.innerHTML='<div class="shell"><aside class="sidebar">'+logo()+'<nav aria-label="Navigasi utama">'+nav('◈  Katalog','home')+(state.user?nav('▤  Koleksi saya','collection'):'')+(state.user?.role==='creator'?nav('✦ Creator Studio','studio'):'')+'</nav><div class="sidebar-bottom">'+(state.user?'<div class="profile"><div class="avatar">'+e(state.user.name?.charAt(0).toUpperCase())+'</div><div><strong>'+e(state.user.name)+'</strong><small>'+e(state.user.role)+'</small></div></div><button class="button secondary" data-action="logout" '+disabled()+'>Keluar</button>':'<button class="button secondary" data-nav="login">Masuk</button><button class="button primary" data-nav="register">Daftar</button>')+'</div></aside><div class="workspace"><header class="topbar"><span>'+({home:'Katalog',collection:'Koleksi saya',studio:'Creator Studio',login:'Masuk',register:'Daftar'}[v])+'</span><div class="top-right">'+(state.busy?'<span class="loading" role="status">◌ Memproses…</span>':'')+'<button data-action="protected" class="text-button" '+disabled()+'>Uji sesi</button></div></header><main>'+ (state.notice?'<div class="notice '+state.notice.type+'" role="status"><span>'+e(state.notice.text)+'</span><button class="text-button" data-action="dismiss" aria-label="Tutup pesan">×</button></div>':'')+(v==='collection'?collection():v==='studio'?studio():v==='login'||v==='register'?authView():home())+'</main><footer>FlipPlay <span>·</span> Personal Library</footer></div></div>';
 }
 app.addEventListener('click',async event=>{
  const b=event.target.closest('button,a[data-nav]');if(!b)return;
